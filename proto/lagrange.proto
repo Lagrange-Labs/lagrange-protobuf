@@ -58,6 +58,10 @@ message SubmitTaskRequest {
 
   // Priority of the task
   uint64 priority = 7;
+
+  // On-chain request this task belongs to, "v2-{chainId}-{requestId}" with both ids in decimal.
+  // Unset for indexing tasks.
+  optional string request_ref = 8;
 }
 
 message SubmitTaskResponse {
@@ -72,10 +76,20 @@ message SubscribeToMessages {
   repeated UUID subscribe_to_messages = 2;
 }
 
+message RejectedMessage {
+  UUID task_id = 1;
+  string reason = 2;
+}
+
+message RejectedMessages {
+  repeated RejectedMessage rejected = 1;
+}
+
 message ProofChannelRequest {
   oneof request {
     AckedMessages acked_messages = 1;
     SubscribeToMessages subscribe_to_messages = 2;
+    RejectedMessages rejected_messages = 3;
   }
 }
 
