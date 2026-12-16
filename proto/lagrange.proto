@@ -68,8 +68,17 @@ message SubmitTaskResponse {
   UUID task_uuid = 2;
 }
 
+// Acknowledge exactly the proof delivered for this task.
+message ProofAck {
+  UUID task_id = 1;
+  uint64 attempt_id = 2;
+}
+
 message AckedMessages {
+  // Legacy UUID-only deliveries. Never use this field for a tagged proof.
   repeated UUID acked_messages = 1;
+  // Echo the task_id and attempt_id from each ProofReady together.
+  repeated ProofAck acked_proofs = 2;
 }
 
 message SubscribeToMessages {
@@ -79,6 +88,8 @@ message SubscribeToMessages {
 message RejectedMessage {
   UUID task_id = 1;
   string reason = 2;
+  // Echo the delivered attempt_id. Absence is only valid for legacy deliveries.
+  optional uint64 attempt_id = 3;
 }
 
 message RejectedMessages {
@@ -96,6 +107,10 @@ message ProofChannelRequest {
 message ProofReady {
   UUID task_id = 1;
   bytes task_output = 2;
+  // Positive, gateway-issued proof ID. Redelivery keeps this ID and a
+  // replacement gets a new one even when the task UUID stays the same.
+  // For tagged deliveries the gateway must ignore feedback without a matching pair.
+  optional uint64 attempt_id = 3;
 }
 
 message ProofChannelResponse {
